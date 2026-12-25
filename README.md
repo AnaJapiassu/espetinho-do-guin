@@ -16,12 +16,13 @@ O cliente abre só pelo link ou QR code, sem baixar aplicativo.
   (o campo de endereço aparece só na entrega)
 - Envio do pedido montado para o WhatsApp do espetinho
 - Layout responsivo: celular, tablet e computador
+- Gravação de cada pedido no Firestore (coleção `pedidos_app`)
 
 ## Tecnologias
 
 - HTML, CSS e JavaScript (sem framework)
 - Firebase Hosting (publicação)
-- Cloud Firestore (banco de dados, em ligação)
+- Cloud Firestore (banco de dados dos pedidos)
 - VS Code como editor
 
 ## Como publicar uma atualização
@@ -34,14 +35,13 @@ O link continua o mesmo: https://espetinho-do-guin.web.app
 
 ## Próximas camadas (nessa ordem)
 
-1. Gravação de cada pedido no Firestore (coleção `pedidos_app`)
-2. Área administrativa com login
-3. Fechamento do dia, caixa e contas a pagar/receber
-4. Estoque
-5. Funcionários
-6. Notas e comprovantes
-7. Relatórios e planilhas
-8. QR code por mesa e comanda digital
+1. Área administrativa com login
+2. Fechamento do dia, caixa e contas a pagar/receber
+3. Estoque
+4. Funcionários
+5. Notas e comprovantes
+6. Relatórios e planilhas
+7. QR code por mesa e comanda digital
 
 ## Documentação
 
