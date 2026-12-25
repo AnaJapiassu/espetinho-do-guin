@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espetinho do Guin — Cardápio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <img class="banner" src="banner.png" alt="Espetinho do Guin — Peça seu espetinho">
+    <h1>🔥 Espetinho do Guin</h1>
+    <p>Organização Ângela e Waguinho</p>
+
+    <h2>Espetinhos — R$ 9,00</h2>
+    <div id="lista"></div>
+    <p><strong id="total">Total: R$ 0,00</strong></p>
+    <button id="enviar">Revisar meu pedido</button>
+
+    <section id="revisao" hidden>
+    <h2>Confira seu pedido</h2>
+    <div id="itens-revisao"></div>
+    <p><strong id="total-revisao"></strong></p>
+    <label>
+  Seu nome
+  <input id="nome" type="text" placeholder="Ex.: Ana">
+  </label>
+
+  <label>
+  <input type="radio" name="tipo" value="Retirada no local" checked>
+  Retirada no local
+  </label>
+
+  <label>
+  <input type="radio" name="tipo" value="Entrega">
+  Entrega
+  </label>
+
+  <label id="campo-endereco" hidden>
+  Endereço de entrega
+  <input id="endereco" type="text" placeholder="Rua, número e bairro">
+  </label>
+    <button id="confirmar">Confirmar e enviar no WhatsApp</button>
+    <button id="alterar">Alterar pedido</button>
+    <button id="cancelar">Cancelar pedido</button>
+    </section>
+</main>
+<script type="module" src="script.js"></script>
+
+</body>
+</html>

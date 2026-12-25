@@ -1,0 +1,48 @@
+# 🔥 Espetinho do Guin
+
+Sistema web do Espetinho do Guin (organização Ângela e Waguinho), feito para
+os clientes fazerem pedidos pelo celular e, nas próximas camadas, para o
+negócio controlar vendas, contas, estoque e funcionários.
+
+**App no ar:** https://espetinho-do-guin.web.app
+O cliente abre só pelo link ou QR code, sem baixar aplicativo.
+
+## O que já funciona
+
+- Cardápio com 10 sabores de espetinho a R$ 9,00
+- Controles de quantidade (− / +) e total do pedido na tela
+- Telinha de revisão: confirmar, alterar ou cancelar
+- Nome do cliente e escolha entre retirada no local ou entrega
+  (o campo de endereço aparece só na entrega)
+- Envio do pedido montado para o WhatsApp do espetinho
+- Layout responsivo: celular, tablet e computador
+
+## Tecnologias
+
+- HTML, CSS e JavaScript (sem framework)
+- Firebase Hosting (publicação)
+- Cloud Firestore (banco de dados, em ligação)
+- VS Code como editor
+
+## Como publicar uma atualização
+
+Salvar os arquivos e rodar no terminal, dentro da pasta do projeto:
+
+    firebase deploy --only hosting
+
+O link continua o mesmo: https://espetinho-do-guin.web.app
+
+## Próximas camadas (nessa ordem)
+
+1. Gravação de cada pedido no Firestore (coleção `pedidos_app`)
+2. Área administrativa com login
+3. Fechamento do dia, caixa e contas a pagar/receber
+4. Estoque
+5. Funcionários
+6. Notas e comprovantes
+7. Relatórios e planilhas
+8. QR code por mesa e comanda digital
+
+## Documentação
+
+A documentação detalhada fica na pasta `docs/` e é atualizada a cada camada.
