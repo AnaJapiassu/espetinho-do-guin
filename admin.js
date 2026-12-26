@@ -30,6 +30,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+let totalApuradoHoje = 0;
 
 const secaoLogin = document.getElementById("tela-login");
 const secaoPainel = document.getElementById("painel");
@@ -38,13 +39,14 @@ const campoSenha = document.getElementById("senha");
 const aviso = document.getElementById("erro-login");
 
 // O Firebase avisa sempre que alguém entra ou sai
-onAuthStateChanged(auth, (usuario) => {
+onAuthStateChanged(auth, async (usuario) => {
     if (usuario) {
         secaoLogin.hidden = true;
         secaoPainel.hidden = false;
         document.getElementById("quem-entrou").textContent =
             "Você entrou como " + usuario.email;
-        carregarPedidosHoje();
+        await carregarPedidosHoje();
+carregarFuncionariosHoje();F
     } else {
         secaoLogin.hidden = false;
         secaoPainel.hidden = true;
@@ -128,7 +130,10 @@ async function carregarPedidosHoje() {
     });
 
     resumo.textContent =
-        resultado.size + " pedido(s) hoje — total apurado: R$ " +
+        totalApuradoHoje = totalApurado;
+    document.getElementById("fechamento-apurado").textContent =
+        "Apurado hoje: R$ " + totalApurado.toFixed(2).replace(".", ",");
+    resultado.size + " pedido(s) hoje — total apurado: R$ " +
         totalApurado.toFixed(2).replace(".", ",");
     document.getElementById("dash-apurado").textContent =
         "R$ " + totalApurado.toFixed(2).replace(".", ",");
@@ -185,5 +190,71 @@ document.querySelectorAll(".item-menu").forEach((item) => {
             secao.hidden = true;
         });
         document.getElementById("secao-" + item.dataset.secao).hidden = false;
+    };
+
+    // Funcionários do dia: lista, soma e calcula a sobra
+    async function carregarFuncionariosHoje() {
+        const lista = document.getElementById("lista-func");
+
+        const inicioDoDia = new Date();
+        inicioDoDia.setHours(0, 0, 0, 0);
+
+        const consulta = query(
+            collection(db, "pagamentos_dia"),
+            where("criadoEm", ">=", Timestamp.fromDate(inicioDoDia)),
+            orderBy("criadoEm", "desc")
+        );
+
+        const resultado = await getDocs(consulta);
+
+        let totalFuncionarios = 0;
+        lista.innerHTML = "";
+
+        resultado.forEach((documento) => {
+            const pagamento = documento.data();
+            totalFuncionarios += pagamento.valor;
+
+            const linha = document.createElement("div");
+            linha.className = "pedido";
+            linha.textContent =
+                pagamento.nome + " — R$ " +
+                pagamento.valor.toFixed(2).replace(".", ",");
+            lista.appendChild(linha);
+        });
+
+        const sobra = totalApuradoHoje - totalFuncionarios;
+        document.getElementById("fechamento-sobra").innerHTML =
+            "<strong>Funcionários: R$ " +
+            totalFuncionarios.toFixed(2).replace(".", ",") +
+            " — Sobra do dia: R$ " +
+            sobra.toFixed(2).replace(".", ",") + "</strong>";
+    }
+
+    // Lançar funcionário do dia
+    document.getElementById("lancar-func").onclick = async () => {
+        const nome = document.getElementById("func-nome").value.trim();
+        const valor = Number(document.getElementById("func-valor").value);
+        const aviso = document.getElementById("aviso-func");
+
+        if (!nome || !valor || valor <= 0) {
+            aviso.textContent = "Preenche o nome e um valor maior que zero.";
+            return;
+        }
+
+        try {
+            await addDoc(collection(db, "pagamentos_dia"), {
+                nome: nome,
+                valor: valor,
+                criadoEm: serverTimestamp()
+            });
+            aviso.textContent = "Lançado: " + nome + " — R$ " +
+                valor.toFixed(2).replace(".", ",");
+            document.getElementById("func-nome").value = "";
+            document.getElementById("func-valor").value = "";
+            carregarFuncionariosHoje();
+        } catch (erro) {
+            aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
+            console.log("Erro ao lançar funcionário:", erro);
+        }
     };
 });
