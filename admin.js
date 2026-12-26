@@ -14,6 +14,8 @@ import {
     orderBy,
     getDocs,
     addDoc,
+    doc,
+    deleteDoc,
     serverTimestamp,
     Timestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
@@ -46,7 +48,7 @@ onAuthStateChanged(auth, async (usuario) => {
         document.getElementById("quem-entrou").textContent =
             "Você entrou como " + usuario.email;
         await carregarPedidosHoje();
-carregarFuncionariosHoje();F
+        carregarFuncionariosHoje(); F
     } else {
         secaoLogin.hidden = false;
         secaoPainel.hidden = true;
@@ -130,11 +132,11 @@ async function carregarPedidosHoje() {
     });
 
     resumo.textContent =
-        totalApuradoHoje = totalApurado;
+        resultado.size + " pedido(s) hoje — total apurado: R$ " +
+        totalApurado.toFixed(2).replace(".", ",");
+    totalApuradoHoje = totalApurado;
     document.getElementById("fechamento-apurado").textContent =
         "Apurado hoje: R$ " + totalApurado.toFixed(2).replace(".", ",");
-    resultado.size + " pedido(s) hoje — total apurado: R$ " +
-        totalApurado.toFixed(2).replace(".", ",");
     document.getElementById("dash-apurado").textContent =
         "R$ " + totalApurado.toFixed(2).replace(".", ",");
     document.getElementById("dash-pedidos").textContent = resultado.size;
@@ -191,70 +193,80 @@ document.querySelectorAll(".item-menu").forEach((item) => {
         });
         document.getElementById("secao-" + item.dataset.secao).hidden = false;
     };
+});
+// Funcionários do dia: lista, soma e calcula a sobra
+async function carregarFuncionariosHoje() {
+    const lista = document.getElementById("lista-func");
 
-    // Funcionários do dia: lista, soma e calcula a sobra
-    async function carregarFuncionariosHoje() {
-        const lista = document.getElementById("lista-func");
+    const inicioDoDia = new Date();
+    inicioDoDia.setHours(0, 0, 0, 0);
 
-        const inicioDoDia = new Date();
-        inicioDoDia.setHours(0, 0, 0, 0);
+    const consulta = query(
+        collection(db, "pagamentos_dia"),
+        where("criadoEm", ">=", Timestamp.fromDate(inicioDoDia)),
+        orderBy("criadoEm", "desc")
+    );
 
-        const consulta = query(
-            collection(db, "pagamentos_dia"),
-            where("criadoEm", ">=", Timestamp.fromDate(inicioDoDia)),
-            orderBy("criadoEm", "desc")
-        );
+    const resultado = await getDocs(consulta);
 
-        const resultado = await getDocs(consulta);
+    let totalFuncionarios = 0;
+    lista.innerHTML = "";
 
-        let totalFuncionarios = 0;
-        lista.innerHTML = "";
+    resultado.forEach((documento) => {
+        const pagamento = documento.data();
+        totalFuncionarios += pagamento.valor;
 
-        resultado.forEach((documento) => {
-            const pagamento = documento.data();
-            totalFuncionarios += pagamento.valor;
+        const linha = document.createElement("div");
+        linha.className = "pedido";
+        linha.textContent =
+            pagamento.nome + " — R$ " +
+            pagamento.valor.toFixed(2).replace(".", ",") + " ";
 
-            const linha = document.createElement("div");
-            linha.className = "pedido";
-            linha.textContent =
-                pagamento.nome + " — R$ " +
-                pagamento.valor.toFixed(2).replace(".", ",");
-            lista.appendChild(linha);
-        });
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.onclick = async () => {
+            if (!confirm("Excluir o lançamento de " + pagamento.nome + "?")) {
+                return;
+            }
+            await deleteDoc(doc(db, "pagamentos_dia", documento.id));
+            carregarFuncionariosHoje();
+        };
+        linha.appendChild(botaoExcluir);
+        lista.appendChild(linha);
+    });
 
-        const sobra = totalApuradoHoje - totalFuncionarios;
-        document.getElementById("fechamento-sobra").innerHTML =
-            "<strong>Funcionários: R$ " +
-            totalFuncionarios.toFixed(2).replace(".", ",") +
-            " — Sobra do dia: R$ " +
-            sobra.toFixed(2).replace(".", ",") + "</strong>";
+    const sobra = totalApuradoHoje - totalFuncionarios;
+    document.getElementById("fechamento-sobra").innerHTML =
+        "<strong>Funcionários: R$ " +
+        totalFuncionarios.toFixed(2).replace(".", ",") +
+        " — Sobra do dia: R$ " +
+        sobra.toFixed(2).replace(".", ",") + "</strong>";
+}
+
+// Lançar funcionário do dia
+document.getElementById("lancar-func").onclick = async () => {
+    const nome = document.getElementById("func-nome").value.trim();
+    const valor = Number(document.getElementById("func-valor").value);
+    const aviso = document.getElementById("aviso-func");
+
+    if (!nome || !valor || valor <= 0) {
+        aviso.textContent = "Preenche o nome e um valor maior que zero.";
+        return;
     }
 
-    // Lançar funcionário do dia
-    document.getElementById("lancar-func").onclick = async () => {
-        const nome = document.getElementById("func-nome").value.trim();
-        const valor = Number(document.getElementById("func-valor").value);
-        const aviso = document.getElementById("aviso-func");
-
-        if (!nome || !valor || valor <= 0) {
-            aviso.textContent = "Preenche o nome e um valor maior que zero.";
-            return;
-        }
-
-        try {
-            await addDoc(collection(db, "pagamentos_dia"), {
-                nome: nome,
-                valor: valor,
-                criadoEm: serverTimestamp()
-            });
-            aviso.textContent = "Lançado: " + nome + " — R$ " +
-                valor.toFixed(2).replace(".", ",");
-            document.getElementById("func-nome").value = "";
-            document.getElementById("func-valor").value = "";
-            carregarFuncionariosHoje();
-        } catch (erro) {
-            aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
-            console.log("Erro ao lançar funcionário:", erro);
-        }
-    };
-});
+    try {
+        await addDoc(collection(db, "pagamentos_dia"), {
+            nome: nome,
+            valor: valor,
+            criadoEm: serverTimestamp()
+        });
+        aviso.textContent = "Lançado: " + nome + " — R$ " +
+            valor.toFixed(2).replace(".", ",");
+        document.getElementById("func-nome").value = "";
+        document.getElementById("func-valor").value = "";
+        carregarFuncionariosHoje();
+    } catch (erro) {
+        aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
+        console.log("Erro ao lançar funcionário:", erro);
+    }
+}; 
