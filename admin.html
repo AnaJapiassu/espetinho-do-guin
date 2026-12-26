@@ -43,6 +43,7 @@
                 <button class="item-menu" data-secao="balcao">🛎️ Venda do balcão</button>
                 <button class="item-menu" data-secao="fechamento">💰 Fechamento do dia</button>
                 <button class="item-menu" data-secao="contas">🧾 Contas</button>
+                <button class="item-menu" data-secao="estoque">📦 Estoque</button>
             </nav>
             <div class="rodape-menu">
                 <p id="quem-entrou"></p>
@@ -158,9 +159,35 @@
                 <div id="lista-contas"></div>
                 <p id="resumo-contas"></p>
             </section>
+            <section id="secao-estoque" class="secao" hidden>
+                <h2>Estoque de espetinhos</h2>
+                <label>
+                    Sabor
+                    <select id="estoque-sabor">
+                        <option>Frango</option>
+                        <option>Frango com bacon</option>
+                        <option>Boi</option>
+                        <option>Boi com bacon</option>
+                        <option>Coração</option>
+                        <option>Porco</option>
+                        <option>Bolinha</option>
+                        <option>Queijo com carne de sol</option>
+                        <option>Asinha</option>
+                        <option>Coxinha da asa</option>
+                    </select>
+                </label>
+                <label>
+                    Quantidade que entrou
+                    <input id="estoque-qtd" type="number" min="1" placeholder="Ex.: 30">
+                </label>
+                <button id="lancar-estoque">Registrar entrada</button>
+                <p id="aviso-estoque"></p>
+
+                <h3>Quantidade atual</h3>
+                <div id="lista-estoque"></div>
+            </section>
         </main>
     </div>
-
     <script type="module" src="admin.js"></script>
 </body>
 
