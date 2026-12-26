@@ -18,6 +18,7 @@ O cliente abre só pelo link ou QR code, sem baixar aplicativo.
 - Layout responsivo: celular, tablet e computador
 - Gravação de cada pedido no Firestore (coleção `pedidos_app`)
 - Área administrativa com login por e-mail e senha (`admin.html`), com botão de redefinir senha
+- Painel administrativo com menu lateral e dashboard do dia (apurado, pedidos, app × balcão), lista de pedidos de hoje e lançamento manual de venda do balcão com forma de pagamento
 
 ## Tecnologias
 

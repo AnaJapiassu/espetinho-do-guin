@@ -14,15 +14,15 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const espetinhos = [
-    "Frango", "Frango com bacon", "Boi", "Boi com bacon", "Coração",
-    "Porco", "Bolinha", "Queijo com carne de sol", "Asinha", "Coxinha da asa"
-  ];
+  "Frango", "Frango com bacon", "Boi", "Boi com bacon", "Coração",
+  "Porco", "Bolinha", "Queijo com carne de sol", "Asinha", "Coxinha da asa"
+];
 
-  const lista = document.getElementById("lista");
-  const carrinho = {};
-  const PRECO = 9.00;
+const lista = document.getElementById("lista");
+const carrinho = {};
+const PRECO = 9.00;
 
-  function atualizar() {
+function atualizar() {
   let quantidade = 0;
   for (const nome in carrinho) {
     quantidade = quantidade + carrinho[nome];
@@ -32,7 +32,7 @@ const espetinhos = [
     "Total: R$ " + total.toFixed(2).replace(".", ",");
 }
 
-  espetinhos.forEach(nome => {
+espetinhos.forEach(nome => {
   const div = document.createElement("div");
   div.textContent = nome + " — R$ 9,00 ";
 
@@ -67,8 +67,8 @@ const espetinhos = [
   controle.appendChild(mais);
   div.appendChild(controle);
   lista.appendChild(div);
-  });
-  document.getElementById("enviar").onclick = () => {
+});
+document.getElementById("enviar").onclick = () => {
   const itens = document.getElementById("itens-revisao");
   itens.innerHTML = "";
   let quantidade = 0;
@@ -92,9 +92,9 @@ const espetinhos = [
 
   document.getElementById("revisao").hidden = false;
   document.getElementById("revisao").scrollIntoView();
-  };
+};
 
-  document.getElementById("alterar").onclick = () => {
+document.getElementById("alterar").onclick = () => {
   document.getElementById("revisao").hidden = true;
 };
 
@@ -138,30 +138,30 @@ document.getElementById("confirmar").onclick = async () => {
     texto = texto + "\nEndereço: " + endereco;
   }
 
-try {
-  await addDoc(collection(db, "pedidos_app"), {
-    nome: nome,
-    tipo: tipo,
-    endereco: endereco,
-    itens: Object.entries(carrinho).map(([sabor, quantidade]) => ({
-      nome: sabor,
-      preco: PRECO,
-      qtd: quantidade
-    })),
-    total: Object.values(carrinho).reduce((soma, qtd) => soma + qtd, 0) * PRECO,
-    status: "novo",
-    origem: "cardapio",
-    criadoEm: serverTimestamp()
-  });
-} catch (erro) {
-  console.log("Não gravou no banco, mas o pedido segue pro WhatsApp:", erro);
-}
-  
+  try {
+    await addDoc(collection(db, "pedidos_app"), {
+      nome: nome,
+      tipo: tipo,
+      endereco: endereco,
+      itens: Object.entries(carrinho).map(([sabor, quantidade]) => ({
+        nome: sabor,
+        preco: PRECO,
+        qtd: quantidade
+      })),
+      total: Object.values(carrinho).reduce((soma, qtd) => soma + qtd, 0) * PRECO,
+      status: "novo",
+      origem: "cardapio",
+      criadoEm: serverTimestamp()
+    });
+  } catch (erro) {
+    console.log("Não gravou no banco, mas o pedido segue pro WhatsApp:", erro);
+  }
+
   window.open(
     "https://wa.me/5583920062173?text=" + encodeURIComponent(texto),
     "_blank"
   );
-  };
+};
 
 document.querySelectorAll('input[name="tipo"]').forEach(radio => {
   radio.onchange = () => {

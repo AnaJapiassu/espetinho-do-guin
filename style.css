@@ -160,7 +160,8 @@ button {
 }
 
 /* Área administrativa */
-#login, #painel {
+#login,
+#painel {
   background: #1e1e1e;
   border: 2px solid #ffc400;
   border-radius: 12px;
@@ -185,7 +186,8 @@ button {
   box-sizing: border-box;
 }
 
-#login button, #painel button {
+#login button,
+#painel button {
   width: 100%;
   padding: 12px;
   margin-top: 12px;
@@ -202,4 +204,161 @@ button {
 #erro-login {
   color: #ffb74d;
   min-height: 20px;
+}
+
+#painel label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+#painel select,
+#painel input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: #111;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.pedido {
+  padding: 8px 0;
+  border-bottom: 1px solid #333;
+}
+
+/* Painel com menu lateral */
+#painel {
+  display: flex;
+  min-height: 100vh;
+  background: #111;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+
+#painel[hidden] {
+  display: none;
+}
+
+#menu-lateral {
+  width: 220px;
+  background: #1a1a1a;
+  border-right: 2px solid #ffc400;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.logo-menu {
+  color: #ffc400;
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+#menu-lateral nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-menu {
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.item-menu.ativo {
+  background: #d32f2f;
+}
+
+.rodape-menu {
+  margin-top: auto;
+  font-size: 13px;
+  color: #bbb;
+  word-break: break-all;
+}
+
+#conteudo {
+  flex: 1;
+  max-width: none;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.secao {
+  background: #1e1e1e;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.cartao {
+  background: #111;
+  border: 1px solid #ffc400;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cartao-titulo {
+  color: #bbb;
+  font-size: 14px;
+}
+
+.cartao strong {
+  color: #ffc400;
+  font-size: 26px;
+}
+
+@media (max-width: 700px) {
+  #painel {
+    flex-direction: column;
+  }
+
+  #menu-lateral {
+    width: 100%;
+    border-right: none;
+    border-bottom: 2px solid #ffc400;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  #menu-lateral nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .item-menu {
+    white-space: nowrap;
+  }
+
+  .rodape-menu {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  #conteudo {
+    padding: 14px;
+  }
 }

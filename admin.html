@@ -1,37 +1,113 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Espetinho do Guin — Área administrativa</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Espetinho do Guin — Área administrativa</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <main>
-    <h1>🔥 Espetinho do Guin</h1>
-    <p>Área administrativa</p>
+    <main id="tela-login">
+        <h1>🔥 Espetinho do Guin</h1>
+        <p>Área administrativa</p>
 
-    <section id="login">
-      <h2>Entrar</h2>
-      <label>
-        E-mail
-        <input id="email" type="email" placeholder="seu@email.com">
-      </label>
-      <label>
-        Senha
-        <input id="senha" type="password" placeholder="Sua senha">
-      </label>
-      <button id="entrar">Entrar</button>
-      <button id="redefinir">Esqueci minha senha</button>
-      <p id="erro-login"></p>
-    </section>
+        <section id="login">
+            <h2>Entrar</h2>
+            <label>
+                E-mail
+                <input id="email" type="email" placeholder="seu@email.com">
+            </label>
+            <label>
+                Senha
+                <input id="senha" type="password" placeholder="Sua senha">
+            </label>
+            <button id="entrar">Entrar</button>
+            <button id="redefinir">Esqueci minha senha</button>
+            <p id="erro-login"></p>
+        </section>
+    </main>
 
-    <section id="painel" hidden>
-      <h2>Painel</h2>
-      <p id="quem-entrou"></p>
-      <button id="sair">Sair</button>
-    </section>
-  </main>
-  <script type="module" src="admin.js"></script>
+    <div id="painel" hidden>
+        <aside id="menu-lateral">
+            <div class="logo-menu">🔥 Espetinho<br>do Guin</div>
+            <nav>
+                <button class="item-menu ativo" data-secao="dashboard">📊 Dashboard</button>
+                <button class="item-menu" data-secao="pedidos">🧾 Pedidos de hoje</button>
+                <button class="item-menu" data-secao="balcao">🛎️ Venda do balcão</button>
+            </nav>
+            <div class="rodape-menu">
+                <p id="quem-entrou"></p>
+                <button id="sair">Sair</button>
+            </div>
+        </aside>
+
+        <main id="conteudo">
+            <section id="secao-dashboard" class="secao">
+                <h2>Dashboard</h2>
+                <div class="cartoes">
+                    <div class="cartao">
+                        <span class="cartao-titulo">Apurado hoje</span>
+                        <strong id="dash-apurado">R$ 0,00</strong>
+                    </div>
+                    <div class="cartao">
+                        <span class="cartao-titulo">Pedidos hoje</span>
+                        <strong id="dash-pedidos">0</strong>
+                    </div>
+                    <div class="cartao">
+                        <span class="cartao-titulo">Pelo app</span>
+                        <strong id="dash-app">R$ 0,00</strong>
+                    </div>
+                    <div class="cartao">
+                        <span class="cartao-titulo">Pelo balcão</span>
+                        <strong id="dash-balcao">R$ 0,00</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section id="secao-pedidos" class="secao" hidden>
+                <h2>Pedidos de hoje</h2>
+                <p id="resumo-hoje">Carregando...</p>
+                <div id="pedidos-hoje"></div>
+            </section>
+
+            <section id="secao-balcao" class="secao" hidden>
+                <h2>Lançar venda do balcão</h2>
+                <label>
+                    Sabor
+                    <select id="balcao-sabor">
+                        <option>Frango</option>
+                        <option>Frango com bacon</option>
+                        <option>Boi</option>
+                        <option>Boi com bacon</option>
+                        <option>Coração</option>
+                        <option>Porco</option>
+                        <option>Bolinha</option>
+                        <option>Queijo com carne de sol</option>
+                        <option>Asinha</option>
+                        <option>Coxinha da asa</option>
+                    </select>
+                </label>
+                <label>
+                    Quantidade
+                    <input id="balcao-qtd" type="number" min="1" value="1">
+                </label>
+                <label>
+                    Forma de pagamento
+                    <select id="balcao-pagamento">
+                        <option>Pix</option>
+                        <option>Dinheiro</option>
+                        <option>Cartão</option>
+                    </select>
+                </label>
+                <button id="lancar-balcao">Lançar venda</button>
+                <p id="aviso-balcao"></p>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="admin.js"></script>
 </body>
+
 </html>
