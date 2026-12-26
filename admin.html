@@ -9,7 +9,12 @@
 </head>
 
 <body>
-    <main id="tela-login">
+    <main id="tela-carregando">
+        <h1>🔥 Espetinho do Guin</h1>
+        <p>Carregando...</p>
+    </main>
+
+    <main id="tela-login" hidden>
         <h1>🔥 Espetinho do Guin</h1>
         <p>Área administrativa</p>
 
@@ -37,6 +42,7 @@
                 <button class="item-menu" data-secao="pedidos">🧾 Pedidos de hoje</button>
                 <button class="item-menu" data-secao="balcao">🛎️ Venda do balcão</button>
                 <button class="item-menu" data-secao="fechamento">💰 Fechamento do dia</button>
+                <button class="item-menu" data-secao="contas">🧾 Contas</button>
             </nav>
             <div class="rodape-menu">
                 <p id="quem-entrou"></p>
@@ -123,6 +129,34 @@
 
                 <div id="lista-func"></div>
                 <p id="fechamento-sobra"><strong>Sobra do dia: R$ 0,00</strong></p>
+            </section>
+            <section id="secao-contas" class="secao" hidden>
+                <h2>Contas a pagar e a receber</h2>
+                <label>
+                    Tipo
+                    <select id="conta-tipo">
+                        <option value="pagar">A pagar</option>
+                        <option value="receber">A receber</option>
+                    </select>
+                </label>
+                <label>
+                    Descrição
+                    <input id="conta-descricao" type="text" placeholder="Ex.: Fornecedor de frango">
+                </label>
+                <label>
+                    Valor (R$)
+                    <input id="conta-valor" type="number" min="0" step="0.01" placeholder="Ex.: 350">
+                </label>
+                <label>
+                    Vencimento
+                    <input id="conta-vencimento" type="date">
+                </label>
+                <button id="lancar-conta">Lançar conta</button>
+                <p id="aviso-conta"></p>
+
+                <h3>Em aberto</h3>
+                <div id="lista-contas"></div>
+                <p id="resumo-contas"></p>
             </section>
         </main>
     </div>

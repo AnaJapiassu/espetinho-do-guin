@@ -15,6 +15,7 @@ import {
     getDocs,
     addDoc,
     doc,
+    updateDoc,
     deleteDoc,
     serverTimestamp,
     Timestamp
@@ -42,13 +43,15 @@ const aviso = document.getElementById("erro-login");
 
 // O Firebase avisa sempre que alguém entra ou sai
 onAuthStateChanged(auth, async (usuario) => {
+    document.getElementById("tela-carregando").hidden = true;
     if (usuario) {
         secaoLogin.hidden = true;
         secaoPainel.hidden = false;
         document.getElementById("quem-entrou").textContent =
             "Você entrou como " + usuario.email;
         await carregarPedidosHoje();
-        carregarFuncionariosHoje(); F
+        carregarFuncionariosHoje();
+        carregarContas();
     } else {
         secaoLogin.hidden = false;
         secaoPainel.hidden = true;
@@ -269,4 +272,107 @@ document.getElementById("lancar-func").onclick = async () => {
         aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
         console.log("Erro ao lançar funcionário:", erro);
     }
-}; 
+};
+
+// Contas: lista as em aberto, ordenadas por vencimento
+async function carregarContas() {
+    const lista = document.getElementById("lista-contas");
+
+    const consulta = query(
+        collection(db, "contas"),
+        orderBy("vencimento", "asc")
+    );
+
+    const resultado = await getDocs(consulta);
+
+    let totalPagar = 0;
+    let totalReceber = 0;
+    lista.innerHTML = "";
+
+    resultado.forEach((documento) => {
+        const conta = documento.data();
+        if (conta.status !== "aberto") {
+            return;
+        }
+
+        if (conta.tipo === "pagar") {
+            totalPagar += conta.valor;
+        } else {
+            totalReceber += conta.valor;
+        }
+
+        const vencimento = conta.vencimento.toDate().toLocaleDateString("pt-BR");
+        const rotulo = conta.tipo === "pagar" ? "Pagar" : "Receber";
+
+        const linha = document.createElement("div");
+        linha.className = "pedido";
+        linha.textContent =
+            vencimento + " — " + rotulo + ": " + conta.descricao +
+            " — R$ " + conta.valor.toFixed(2).replace(".", ",") + " ";
+
+        const botoes = document.createElement("span");
+
+        const botaoBaixar = document.createElement("button");
+        botaoBaixar.textContent = conta.tipo === "pagar" ? "Paguei" : "Recebi";
+        botaoBaixar.onclick = async () => {
+            await updateDoc(doc(db, "contas", documento.id), {
+                status: "baixado",
+                baixadoEm: serverTimestamp()
+            });
+            carregarContas();
+        };
+
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.onclick = async () => {
+            if (!confirm("Excluir a conta " + conta.descricao + "?")) {
+                return;
+            }
+            await deleteDoc(doc(db, "contas", documento.id));
+            carregarContas();
+        };
+
+        botoes.appendChild(botaoBaixar);
+        botoes.appendChild(botaoExcluir);
+        linha.appendChild(botoes);
+        lista.appendChild(linha);
+    });
+
+    document.getElementById("resumo-contas").innerHTML =
+        "<strong>A pagar: R$ " + totalPagar.toFixed(2).replace(".", ",") +
+        " — A receber: R$ " + totalReceber.toFixed(2).replace(".", ",") + "</strong>";
+}
+
+// Lançar conta
+document.getElementById("lancar-conta").onclick = async () => {
+    const tipo = document.getElementById("conta-tipo").value;
+    const descricao = document.getElementById("conta-descricao").value.trim();
+    const valor = Number(document.getElementById("conta-valor").value);
+    const vencimentoTexto = document.getElementById("conta-vencimento").value;
+    const aviso = document.getElementById("aviso-conta");
+
+    if (!descricao || !valor || valor <= 0 || !vencimentoTexto) {
+        aviso.textContent = "Preenche descrição, valor e vencimento.";
+        return;
+    }
+
+    const vencimento = new Date(vencimentoTexto + "T12:00:00");
+
+    try {
+        await addDoc(collection(db, "contas"), {
+            tipo: tipo,
+            descricao: descricao,
+            valor: valor,
+            vencimento: Timestamp.fromDate(vencimento),
+            status: "aberto",
+            criadoEm: serverTimestamp()
+        });
+        aviso.textContent = "Conta lançada: " + descricao;
+        document.getElementById("conta-descricao").value = "";
+        document.getElementById("conta-valor").value = "";
+        carregarContas();
+    } catch (erro) {
+        aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
+        console.log("Erro ao lançar conta:", erro);
+    }
+};

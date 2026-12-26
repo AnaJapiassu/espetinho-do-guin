@@ -386,7 +386,8 @@ button {
 }
 
 #painel #lancar-balcao,
-#painel #lancar-func {
+#painel #lancar-func,
+#painel #lancar-conta {
   width: auto;
   min-width: 220px;
   padding: 12px 24px;
