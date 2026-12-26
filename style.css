@@ -158,3 +158,48 @@ button {
 #revisao label[hidden] {
   display: none;
 }
+
+/* Área administrativa */
+#login, #painel {
+  background: #1e1e1e;
+  border: 2px solid #ffc400;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+#login label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+#login input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: #111;
+  color: #fff;
+  box-sizing: border-box;
+}
+
+#login button, #painel button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+#redefinir {
+  background: transparent;
+  color: #ffc400;
+  border: 1px solid #ffc400;
+}
+
+#erro-login {
+  color: #ffb74d;
+  min-height: 20px;
+}

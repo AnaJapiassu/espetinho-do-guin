@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espetinho do Guin — Área administrativa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>🔥 Espetinho do Guin</h1>
+    <p>Área administrativa</p>
+
+    <section id="login">
+      <h2>Entrar</h2>
+      <label>
+        E-mail
+        <input id="email" type="email" placeholder="seu@email.com">
+      </label>
+      <label>
+        Senha
+        <input id="senha" type="password" placeholder="Sua senha">
+      </label>
+      <button id="entrar">Entrar</button>
+      <button id="redefinir">Esqueci minha senha</button>
+      <p id="erro-login"></p>
+    </section>
+
+    <section id="painel" hidden>
+      <h2>Painel</h2>
+      <p id="quem-entrou"></p>
+      <button id="sair">Sair</button>
+    </section>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
