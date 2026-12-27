@@ -388,11 +388,12 @@ button {
 
 #painel #lancar-balcao,
 #painel #lancar-func,
-#painel #lancar-conta {
+#painel #lancar-conta,
+#painel #lancar-estoque {
   width: auto;
-  min-width: 220px;
-  padding: 12px 24px;
-  margin-top: 16px;
+  min-width: 180px;
+  padding: 10px 18px;
+  font-size: 15px;
 }
 
 /* Formulários do painel mais compactos */
@@ -469,6 +470,7 @@ button {
   }
 }
 
-#enviar, #confirmar {
+#enviar,
+#confirmar {
   color: #111;
 }

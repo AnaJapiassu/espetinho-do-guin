@@ -18,7 +18,9 @@ import {
     updateDoc,
     deleteDoc,
     serverTimestamp,
-    Timestamp
+    Timestamp,
+    getDoc,
+    setDoc,
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -52,6 +54,7 @@ onAuthStateChanged(auth, async (usuario) => {
         await carregarPedidosHoje();
         carregarFuncionariosHoje();
         carregarContas();
+        carregarEstoque();
     } else {
         secaoLogin.hidden = false;
         secaoPainel.hidden = true;
@@ -375,4 +378,60 @@ document.getElementById("lancar-conta").onclick = async () => {
         aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
         console.log("Erro ao lançar conta:", erro);
     }
-};
+    };
+    // Estoque: lista os 10 sabores com a quantidade atual
+    const SABORES = [
+        "Frango", "Frango com bacon", "Boi", "Boi com bacon", "Coração",
+        "Porco", "Bolinha", "Queijo com carne de sol", "Asinha", "Coxinha da asa"
+    ];
+
+    async function carregarEstoque() {
+        const lista = document.getElementById("lista-estoque");
+        const resultado = await getDocs(collection(db, "estoque"));
+
+        const quantidades = {};
+        resultado.forEach((documento) => {
+            quantidades[documento.id] = documento.data().quantidade;
+        });
+
+        lista.innerHTML = "";
+        SABORES.forEach((sabor) => {
+            const qtd = quantidades[sabor] || 0;
+            const linha = document.createElement("div");
+            linha.className = "pedido";
+            linha.textContent = sabor + " — " + qtd + " espetinho(s)" +
+                (qtd <= 5 ? "  ⚠️ acabando" : "");
+            lista.appendChild(linha);
+        });
+    }
+
+    // Registrar entrada de espetinhos prontos
+    document.getElementById("lancar-estoque").onclick = async () => {
+        const sabor = document.getElementById("estoque-sabor").value;
+        const qtd = Number(document.getElementById("estoque-qtd").value);
+        const aviso = document.getElementById("aviso-estoque");
+
+        if (!qtd || qtd <= 0) {
+            aviso.textContent = "Informa quantos espetinhos entraram.";
+            return;
+        }
+
+        try {
+            const referencia = doc(db, "estoque", sabor);
+            const atual = await getDoc(referencia);
+            const novaQuantidade = (atual.exists() ? atual.data().quantidade : 0) + qtd;
+
+            await setDoc(referencia, {
+                quantidade: novaQuantidade,
+                atualizadoEm: serverTimestamp()
+            });
+
+            aviso.textContent = "Entrada registrada: " + qtd + " de " + sabor +
+                " (agora são " + novaQuantidade + ")";
+            document.getElementById("estoque-qtd").value = "";
+            carregarEstoque();
+        } catch (erro) {
+            aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
+            console.log("Erro ao registrar entrada no estoque:", erro);
+        }
+    };
