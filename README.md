@@ -22,6 +22,7 @@ O cliente abre só pelo link ou QR code, sem baixar aplicativo.
 - Fechamento do dia com funcionários: lançamento de quem trabalhou e quanto recebe, com a sobra calculada (apurado − funcionários)
 - Contas a pagar e a receber com vencimento, baixa (paguei/recebi) mantendo histórico e exclusão com confirmação
 - Estoque de espetinhos prontos por sabor, com registro de entrada e aviso de acabando
+- Cardápio completo: espetinhos, sopas, sucos, sobremesas e pão de alho com preço; pratos e acompanhamentos aguardando valores
 
 ## Tecnologias
 

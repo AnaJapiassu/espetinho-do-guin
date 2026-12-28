@@ -477,3 +477,45 @@ button {
 #confirmar {
   color: #2f2f2f;
 }
+
+/* Listas novas do cardápio */
+#lista-sopas div,
+#lista-sucos div,
+#lista-extras div,
+#lista-pratos div,
+#lista-acompanhamentos div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #3a3a3a;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+}
+
+.obs {
+  color: #d8d0b0;
+  font-size: 14px;
+  margin-top: -6px;
+}
+
+@media (min-width: 700px) {
+
+  #lista-sopas,
+  #lista-sucos,
+  #lista-extras,
+  #lista-pratos,
+  #lista-acompanhamentos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #lista-sopas div,
+  #lista-sucos div,
+  #lista-extras div,
+  #lista-pratos div,
+  #lista-acompanhamentos div {
+    margin-bottom: 0;
+  }
+}

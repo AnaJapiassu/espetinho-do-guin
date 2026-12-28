@@ -15,26 +15,37 @@ const db = getFirestore(app);
 
 const espetinhos = [
   "Frango", "Frango com bacon", "Boi", "Boi com bacon", "Coração",
-  "Porco", "Bolinha", "Queijo com carne de sol", "Asinha", "Coxinha da asa"
+  "Porco", "Bolinha", "Queijo com carne de sol", "Queijo", "Panceta",
+  "Asinha", "Coxinha da asa"
 ];
 
 const lista = document.getElementById("lista");
 const carrinho = {};
 const PRECO = 9.00;
+const PRECOS = {};
 
-function atualizar() {
-  let quantidade = 0;
-  for (const nome in carrinho) {
-    quantidade = quantidade + carrinho[nome];
-  }
-  const total = quantidade * PRECO;
-  document.getElementById("total").textContent =
-    "Total: R$ " + total.toFixed(2).replace(".", ",");
+function precoDoItem(nome) {
+  return PRECOS[nome] || PRECO;
 }
 
-espetinhos.forEach(nome => {
+function totalCarrinho() {
+  let total = 0;
+  for (const nome in carrinho) {
+    total = total + carrinho[nome] * precoDoItem(nome);
+  }
+  return total;
+}
+
+function atualizar() {
+  document.getElementById("total").textContent =
+    "Total: R$ " + totalCarrinho().toFixed(2).replace(".", ",");
+}
+
+function criarItem(nome, preco, idLista) {
+  PRECOS[nome] = preco;
+
   const div = document.createElement("div");
-  div.textContent = nome + " — R$ 9,00 ";
+  div.textContent = nome + " — R$ " + preco.toFixed(2).replace(".", ",") + " ";
 
   const controle = document.createElement("span");
   controle.className = "controle";
@@ -66,8 +77,37 @@ espetinhos.forEach(nome => {
   controle.appendChild(quantidade);
   controle.appendChild(mais);
   div.appendChild(controle);
-  lista.appendChild(div);
-});
+  document.getElementById(idLista).appendChild(div);
+}
+
+function criarItemSemPreco(nome, idLista) {
+  const div = document.createElement("div");
+  div.textContent = nome + " — preço a confirmar";
+  document.getElementById(idLista).appendChild(div);
+}
+
+espetinhos.forEach(nome => criarItem(nome, PRECO, "lista"));
+
+criarItem("Sopa 350 ml", 7.00, "lista-sopas");
+criarItem("Sopa 500 ml", 9.00, "lista-sopas");
+criarItem("Sopa 750 ml", 14.00, "lista-sopas");
+criarItem("Sopa 1 litro", 18.00, "lista-sopas");
+
+criarItem("Suco na água", 6.00, "lista-sucos");
+criarItem("Suco no leite", 7.00, "lista-sucos");
+
+criarItem("Pão de alho", 6.00, "lista-extras");
+criarItem("Pavê", 8.00, "lista-extras");
+criarItem("Pudim", 8.00, "lista-extras");
+
+["Arroz de leite", "Arroz de festa", "Xerém", "Cuscuz simples",
+  "Cuscuz especial (carne moída, charque e calabresa)", "Macarronada",
+  "Lasanha (acompanha arroz branco e batata palha)", "Macaxeira"]
+  .forEach(nome => criarItemSemPreco(nome, "lista-pratos"));
+
+["Frango ao molho", "Carne de sol", "Tripa", "Charque"]
+  .forEach(nome => criarItemSemPreco(nome, "lista-acompanhamentos"));
+
 document.getElementById("enviar").onclick = () => {
   const itens = document.getElementById("itens-revisao");
   itens.innerHTML = "";
@@ -77,7 +117,7 @@ document.getElementById("enviar").onclick = () => {
     const linha = document.createElement("div");
     linha.textContent =
       carrinho[nome] + "x " + nome +
-      " — R$ " + (carrinho[nome] * PRECO).toFixed(2).replace(".", ",");
+      " — R$ " + (carrinho[nome] * precoDoItem(nome)).toFixed(2).replace(".", ",");
     itens.appendChild(linha);
     quantidade = quantidade + carrinho[nome];
   }
@@ -88,7 +128,7 @@ document.getElementById("enviar").onclick = () => {
   }
 
   document.getElementById("total-revisao").textContent =
-    "Total: R$ " + (quantidade * PRECO).toFixed(2).replace(".", ",");
+    "Total: R$ " + totalCarrinho().toFixed(2).replace(".", ",");
 
   document.getElementById("revisao").hidden = false;
   document.getElementById("revisao").scrollIntoView();
@@ -127,7 +167,7 @@ document.getElementById("confirmar").onclick = async () => {
     quantidade = quantidade + carrinho[item];
   }
 
-  const total = quantidade * PRECO;
+  const total = totalCarrinho();
   let texto =
     "Olá! Sou " + nome + " e quero fazer um pedido:\n" +
     linhas.join("\n") +
@@ -145,10 +185,10 @@ document.getElementById("confirmar").onclick = async () => {
       endereco: endereco,
       itens: Object.entries(carrinho).map(([sabor, quantidade]) => ({
         nome: sabor,
-        preco: PRECO,
+        preco: precoDoItem(sabor),
         qtd: quantidade
       })),
-      total: Object.values(carrinho).reduce((soma, qtd) => soma + qtd, 0) * PRECO,
+      total: totalCarrinho(),
       status: "novo",
       origem: "cardapio",
       criadoEm: serverTimestamp()
