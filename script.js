@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, serverTimestamp, doc, increment, updateDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA67mWwTFQ3gSJo1kkNtUzIB6tBBYH_wts",
@@ -193,6 +193,13 @@ document.getElementById("confirmar").onclick = async () => {
       origem: "cardapio",
       criadoEm: serverTimestamp()
     });
+    for (const sabor of espetinhos) {
+      if (carrinho[sabor]) {
+        await updateDoc(doc(db, "estoque", sabor), {
+          quantidade: increment(-carrinho[sabor])
+        });
+      }
+    }
   } catch (erro) {
     console.log("Não gravou no banco, mas o pedido segue pro WhatsApp:", erro);
   }
@@ -201,11 +208,20 @@ document.getElementById("confirmar").onclick = async () => {
     "https://wa.me/5583920062173?text=" + encodeURIComponent(texto),
     "_blank"
   );
+  document.getElementById("resumo-enviado").textContent =
+    linhas.join(", ") + " — Total: R$ " + total.toFixed(2).replace(".", ",");
+  document.getElementById("revisao").hidden = true;
+  document.getElementById("enviado").hidden = false;
+  document.getElementById("enviado").scrollIntoView();
 };
 
 document.querySelectorAll('input[name="tipo"]').forEach(radio => {
   radio.onchange = () => {
     document.getElementById("campo-endereco").hidden =
       radio.value !== "Entrega";
+  };
+
+  document.getElementById("novo-pedido").onclick = () => {
+    location.reload();
   };
 });

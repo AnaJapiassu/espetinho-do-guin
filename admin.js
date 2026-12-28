@@ -55,7 +55,9 @@ onAuthStateChanged(auth, async (usuario) => {
         carregarFuncionariosHoje();
         carregarContas();
         carregarEstoque();
-    } else {
+        carregarFuncionarios();
+    }
+    else {
         secaoLogin.hidden = false;
         secaoPainel.hidden = true;
     }
@@ -110,6 +112,8 @@ async function carregarPedidosHoje() {
     let totalApp = 0;
     let totalBalcao = 0;
     lista.innerHTML = "";
+    const escolha = document.getElementById("func-nome");
+    escolha.innerHTML = '<option value="">Escolha o funcionário</option>';
 
     resultado.forEach((documento) => {
         const pedido = documento.data();
@@ -179,7 +183,10 @@ document.getElementById("lancar-balcao").onclick = async () => {
             criadoEm: serverTimestamp()
         });
         avisoBalcao.textContent = "Venda lançada: " + qtd + "x " + sabor + " no " + pagamento + ".";
+        await baixarEstoque(sabor, qtd);
+        carregarEstoque();
         carregarPedidosHoje();
+        carregarFuncionariosHoje();
     } catch (erro) {
         avisoBalcao.textContent = "Não gravou. Confere a conexão e tenta de novo.";
         console.log("Erro ao lançar venda do balcão:", erro);
@@ -198,6 +205,11 @@ document.querySelectorAll(".item-menu").forEach((item) => {
             secao.hidden = true;
         });
         document.getElementById("secao-" + item.dataset.secao).hidden = false;
+
+        if (item.dataset.secao === "fechamento") {
+            carregarFuncionarios();
+            carregarFuncionariosHoje();
+        }
     };
 });
 // Funcionários do dia: lista, soma e calcula a sobra
@@ -378,60 +390,159 @@ document.getElementById("lancar-conta").onclick = async () => {
         aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
         console.log("Erro ao lançar conta:", erro);
     }
-    };
-    // Estoque: lista os 10 sabores com a quantidade atual
-    const SABORES = [
-        "Frango", "Frango com bacon", "Boi", "Boi com bacon", "Coração",
-        "Porco", "Bolinha", "Queijo com carne de sol", "Asinha", "Coxinha da asa"
-    ];
+};
+// Estoque: lista os 10 sabores com a quantidade atual
+const SABORES = [
+    "Frango", "Frango com bacon", "Boi", "Boi com bacon", "Coração",
+    "Porco", "Bolinha", "Queijo com carne de sol", "Asinha", "Coxinha da asa"
+];
 
-    async function carregarEstoque() {
-        const lista = document.getElementById("lista-estoque");
-        const resultado = await getDocs(collection(db, "estoque"));
+async function carregarEstoque() {
+    const lista = document.getElementById("lista-estoque");
+    const resultado = await getDocs(collection(db, "estoque"));
 
-        const quantidades = {};
-        resultado.forEach((documento) => {
-            quantidades[documento.id] = documento.data().quantidade;
-        });
+    const quantidades = {};
+    resultado.forEach((documento) => {
+        quantidades[documento.id] = documento.data().quantidade;
+    });
 
-        lista.innerHTML = "";
-        SABORES.forEach((sabor) => {
-            const qtd = quantidades[sabor] || 0;
-            const linha = document.createElement("div");
-            linha.className = "pedido";
-            linha.textContent = sabor + " — " + qtd + " espetinho(s)" +
-                (qtd <= 5 ? "  ⚠️ acabando" : "");
-            lista.appendChild(linha);
-        });
+    lista.innerHTML = "";
+    SABORES.forEach((sabor) => {
+        const qtd = quantidades[sabor] || 0;
+        const linha = document.createElement("div");
+        linha.className = "pedido";
+        linha.textContent = sabor + " — " + qtd + " espetinho(s)" +
+            (qtd <= 5 ? "  ⚠️ acabando" : "");
+        lista.appendChild(linha);
+    });
+}
+
+// Registrar entrada de espetinhos prontos
+document.getElementById("lancar-estoque").onclick = async () => {
+    const sabor = document.getElementById("estoque-sabor").value;
+    const qtd = Number(document.getElementById("estoque-qtd").value);
+    const aviso = document.getElementById("aviso-estoque");
+
+    if (!qtd || qtd <= 0) {
+        aviso.textContent = "Informa quantos espetinhos entraram.";
+        return;
     }
 
-    // Registrar entrada de espetinhos prontos
-    document.getElementById("lancar-estoque").onclick = async () => {
-        const sabor = document.getElementById("estoque-sabor").value;
-        const qtd = Number(document.getElementById("estoque-qtd").value);
-        const aviso = document.getElementById("aviso-estoque");
+    try {
+        const referencia = doc(db, "estoque", sabor);
+        const atual = await getDoc(referencia);
+        const novaQuantidade = (atual.exists() ? atual.data().quantidade : 0) + qtd;
 
-        if (!qtd || qtd <= 0) {
-            aviso.textContent = "Informa quantos espetinhos entraram.";
-            return;
+        await setDoc(referencia, {
+            quantidade: novaQuantidade,
+            atualizadoEm: serverTimestamp()
+        });
+
+        aviso.textContent = "Entrada registrada: " + qtd + " de " + sabor +
+            " (agora são " + novaQuantidade + ")";
+        document.getElementById("estoque-qtd").value = "";
+        carregarEstoque();
+    } catch (erro) {
+        aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
+        console.log("Erro ao registrar entrada no estoque:", erro);
+    }
+};
+// Cadastro de funcionários
+async function carregarFuncionarios() {
+    const lista = document.getElementById("lista-cad-func");
+    const resultado = await getDocs(
+        query(collection(db, "funcionarios"), orderBy("nome", "asc"))
+    );
+
+    lista.innerHTML = "";
+    const escolha = document.getElementById("func-nome");
+    escolha.innerHTML = '<option value="">Escolha o funcionário</option>';
+    resultado.forEach((documento) => {
+        const funcionario = documento.data();
+        if (funcionario.ativo) {
+            const opcao = document.createElement("option");
+            opcao.value = funcionario.nome;
+            opcao.textContent = funcionario.nome;
+            opcao.dataset.diaria = funcionario.diaria;
+            escolha.appendChild(opcao);
         }
 
-        try {
-            const referencia = doc(db, "estoque", sabor);
-            const atual = await getDoc(referencia);
-            const novaQuantidade = (atual.exists() ? atual.data().quantidade : 0) + qtd;
+        const linha = document.createElement("div");
+        linha.className = "pedido";
+        linha.textContent =
+            funcionario.nome + " — diária R$ " +
+            funcionario.diaria.toFixed(2).replace(".", ",") +
+            (funcionario.ativo ? "" : " (desativado)") + " ";
 
-            await setDoc(referencia, {
-                quantidade: novaQuantidade,
-                atualizadoEm: serverTimestamp()
+        const botoes = document.createElement("span");
+
+        const botaoAtivo = document.createElement("button");
+        botaoAtivo.textContent = funcionario.ativo ? "Desativar" : "Reativar";
+        botaoAtivo.onclick = async () => {
+            await updateDoc(doc(db, "funcionarios", documento.id), {
+                ativo: !funcionario.ativo
             });
+            carregarFuncionarios();
+        };
 
-            aviso.textContent = "Entrada registrada: " + qtd + " de " + sabor +
-                " (agora são " + novaQuantidade + ")";
-            document.getElementById("estoque-qtd").value = "";
-            carregarEstoque();
-        } catch (erro) {
-            aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
-            console.log("Erro ao registrar entrada no estoque:", erro);
-        }
-    };
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.onclick = async () => {
+            if (!confirm("Excluir o cadastro de " + funcionario.nome + "?")) {
+                return;
+            }
+            await deleteDoc(doc(db, "funcionarios", documento.id));
+            carregarFuncionarios();
+        };
+
+        botoes.appendChild(botaoAtivo);
+        botoes.appendChild(botaoExcluir);
+        linha.appendChild(botoes);
+        lista.appendChild(linha);
+    });
+}
+
+// Cadastrar funcionário
+document.getElementById("cadastrar-func").onclick = async () => {
+    const nome = document.getElementById("cad-func-nome").value.trim();
+    const diaria = Number(document.getElementById("cad-func-diaria").value);
+    const aviso = document.getElementById("aviso-cad-func");
+
+    if (!nome || !diaria || diaria <= 0) {
+        aviso.textContent = "Preenche o nome e a diária.";
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "funcionarios"), {
+            nome: nome,
+            diaria: diaria,
+            ativo: true,
+            criadoEm: serverTimestamp()
+        });
+        aviso.textContent = "Funcionário cadastrado: " + nome;
+        document.getElementById("cad-func-nome").value = "";
+        document.getElementById("cad-func-diaria").value = "";
+        carregarFuncionarios();
+    } catch (erro) {
+        aviso.textContent = "Não gravou. Confere a conexão e tenta de novo.";
+        console.log("Erro ao cadastrar funcionário:", erro);
+    }
+};
+// Ao escolher o funcionário no fechamento, preenche a diária
+document.getElementById("func-nome").onchange = (evento) => {
+    const opcao = evento.target.selectedOptions[0];
+    if (opcao && opcao.dataset.diaria) {
+        document.getElementById("func-valor").value = opcao.dataset.diaria;
+    }
+};
+
+// Baixa do estoque: desconta a quantidade vendida de um sabor
+async function baixarEstoque(sabor, qtd) {
+    const referencia = doc(db, "estoque", sabor);
+    const atual = await getDoc(referencia);
+    const quantidadeAtual = atual.exists() ? atual.data().quantidade : 0;
+    await updateDoc(doc(db, "estoque", sabor), {
+        quantidade: increment(-carrinho[sabor])
+    });
+};

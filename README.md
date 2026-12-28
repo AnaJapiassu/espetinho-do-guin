@@ -23,6 +23,9 @@ O cliente abre só pelo link ou QR code, sem baixar aplicativo.
 - Contas a pagar e a receber com vencimento, baixa (paguei/recebi) mantendo histórico e exclusão com confirmação
 - Estoque de espetinhos prontos por sabor, com registro de entrada e aviso de acabando
 - Cardápio completo: espetinhos, sopas, sucos, sobremesas e pão de alho com preço; pratos e acompanhamentos aguardando valores
+- Cadastro de funcionários com diária, ligado ao fechamento do dia
+- Baixa automática do estoque nas vendas do balcão e do app
+- Tela de confirmação “Pedido enviado!” no cardápio
 
 ## Tecnologias
 

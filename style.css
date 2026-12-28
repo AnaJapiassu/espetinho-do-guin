@@ -392,7 +392,9 @@ button {
 #painel #lancar-balcao,
 #painel #lancar-func,
 #painel #lancar-conta,
-#painel #lancar-estoque {
+#painel #lancar-estoque,
+#painel #cadastrar-func {
+
   width: auto;
   min-width: 180px;
   padding: 10px 18px;
