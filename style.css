@@ -1,6 +1,6 @@
 body {
-  background: #111;
-  color: #fff;
+  background: #2f2f2f;
+  color: #fff1a8;
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 16px;
@@ -12,27 +12,27 @@ main {
 }
 
 h1 {
-  color: #ffc400;
+  color: #f4d35e;
   text-align: center;
 }
 
 h2 {
-  color: #ff3b30;
+  color: #ee6c4d;
 }
 
 #lista div {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #1e1e1e;
+  background: #3a3a3a;
   padding: 10px 12px;
   margin-bottom: 8px;
   border-radius: 10px;
 }
 
 button {
-  background: #d32f2f;
-  color: #fff;
+  background: #9a031e;
+  color: #fff1a8;
   border: none;
   padding: 8px 14px;
   border-radius: 8px;
@@ -42,11 +42,11 @@ button {
 
 #total {
   font-size: 20px;
-  color: #ffc400;
+  color: #f4d35e;
 }
 
 #enviar {
-  background: #25d366;
+  background: #ee6c4d;
   width: 100%;
   padding: 14px;
   font-size: 16px;
@@ -54,8 +54,11 @@ button {
 
 .banner {
   width: 100%;
-  border-radius: 12px;
+  height: 210px;
+  object-fit: cover;
+  object-position: center;
   display: block;
+  border-radius: 12px;
   margin-bottom: 12px;
 }
 
@@ -106,8 +109,8 @@ button {
 }
 
 #revisao {
-  background: #1e1e1e;
-  border: 2px solid #ffc400;
+  background: #3a3a3a;
+  border: 2px solid #f4d35e;
   border-radius: 12px;
   padding: 16px;
   margin-top: 16px;
@@ -125,7 +128,7 @@ button {
 }
 
 #confirmar {
-  background: #25d366;
+  background: #ee6c4d;
 }
 
 #alterar {
@@ -134,8 +137,8 @@ button {
 
 #cancelar {
   background: transparent;
-  color: #ff3b30;
-  border: 1px solid #ff3b30;
+  color: #ee6c4d;
+  border: 1px solid #ee6c4d;
 }
 
 #revisao label {
@@ -150,8 +153,8 @@ button {
   margin-top: 6px;
   border-radius: 8px;
   border: 1px solid #444;
-  background: #111;
-  color: #fff;
+  background: #2f2f2f;
+  color: #fff1a8;
   box-sizing: border-box;
 }
 
@@ -162,8 +165,8 @@ button {
 /* Área administrativa */
 #login,
 #painel {
-  background: #1e1e1e;
-  border: 2px solid #ffc400;
+  background: #3a3a3a;
+  border: 2px solid #f4d35e;
   border-radius: 12px;
   padding: 16px;
   margin-top: 16px;
@@ -181,8 +184,8 @@ button {
   margin-top: 6px;
   border-radius: 8px;
   border: 1px solid #444;
-  background: #111;
-  color: #fff;
+  background: #2f2f2f;
+  color: #fff1a8;
   box-sizing: border-box;
 }
 
@@ -197,12 +200,12 @@ button {
 
 #redefinir {
   background: transparent;
-  color: #ffc400;
-  border: 1px solid #ffc400;
+  color: #f4d35e;
+  border: 1px solid #f4d35e;
 }
 
 #erro-login {
-  color: #ffb74d;
+  color: #ee6c4d;
   min-height: 20px;
 }
 
@@ -219,8 +222,8 @@ button {
   margin-top: 6px;
   border-radius: 8px;
   border: 1px solid #444;
-  background: #111;
-  color: #fff;
+  background: #2f2f2f;
+  color: #fff1a8;
   box-sizing: border-box;
 }
 
@@ -233,7 +236,7 @@ button {
 #painel {
   display: flex;
   min-height: 100vh;
-  background: #111;
+  background: #2f2f2f;
   border: none;
   border-radius: 0;
   padding: 0;
@@ -246,8 +249,8 @@ button {
 
 #menu-lateral {
   width: 220px;
-  background: #1a1a1a;
-  border-right: 2px solid #ffc400;
+  background: #2f2f2f;
+  border-right: 2px solid #f4d35e;
   padding: 20px 14px;
   display: flex;
   flex-direction: column;
@@ -256,7 +259,7 @@ button {
 }
 
 .logo-menu {
-  color: #ffc400;
+  color: #f4d35e;
   font-size: 22px;
   font-weight: bold;
   line-height: 1.2;
@@ -270,7 +273,7 @@ button {
 
 .item-menu {
   background: transparent;
-  color: #fff;
+  color: #fff1a8;
   text-align: left;
   padding: 12px;
   border-radius: 8px;
@@ -278,13 +281,13 @@ button {
 }
 
 .item-menu.ativo {
-  background: #d32f2f;
+  background: #9a031e;
 }
 
 .rodape-menu {
   margin-top: auto;
   font-size: 13px;
-  color: #bbb;
+  color: #d8d0b0;
   word-break: break-all;
 }
 
@@ -296,7 +299,7 @@ button {
 }
 
 .secao {
-  background: #1e1e1e;
+  background: #3a3a3a;
   border-radius: 12px;
   padding: 20px;
 }
@@ -309,8 +312,8 @@ button {
 }
 
 .cartao {
-  background: #111;
-  border: 1px solid #ffc400;
+  background: #2f2f2f;
+  border: 1px solid #f4d35e;
   border-radius: 12px;
   padding: 16px;
   display: flex;
@@ -319,12 +322,12 @@ button {
 }
 
 .cartao-titulo {
-  color: #bbb;
+  color: #d8d0b0;
   font-size: 14px;
 }
 
 .cartao strong {
-  color: #ffc400;
+  color: #f4d35e;
   font-size: 26px;
 }
 
@@ -336,7 +339,7 @@ button {
   #menu-lateral {
     width: 100%;
     border-right: none;
-    border-bottom: 2px solid #ffc400;
+    border-bottom: 2px solid #f4d35e;
     padding: 14px;
     gap: 12px;
   }
@@ -375,8 +378,8 @@ button {
   padding: 6px 14px;
   font-size: 14px;
   background: transparent;
-  color: #ff6b60;
-  border: 1px solid #ff6b60;
+  color: #ee6c4d;
+  border: 1px solid #ee6c4d;
   border-radius: 8px;
 }
 
@@ -472,5 +475,5 @@ button {
 
 #enviar,
 #confirmar {
-  color: #111;
+  color: #2f2f2f;
 }
